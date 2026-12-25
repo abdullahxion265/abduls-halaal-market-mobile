@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "616997934297",
+    "project_id": "abdulshalaalmarket-ahm",
+    "storage_bucket": "abdulshalaalmarket-ahm.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:616997934297:android:7da6af7cda260a51ecdac8",
+        "android_client_info": {
+          "package_name": "com.abdulshalaalmarket.ahm"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBP5pMN7V66jfXfeHxmvIWBfqafsGYBVIk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
