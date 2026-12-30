@@ -19,3 +19,20 @@ export const fmtDistance = (d: { km: number; approx: boolean } | null | undefine
   !d ? '' : d.approx ? `About ${d.km} km away` : d.km === 0 ? 'Under 1 km away' : `${d.km} km away`;
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+// How a shopper is told what is left. Exact counts are only shown when it is running low.
+export const stockText = (stock: number) => (stock < 1 ? 'Out of stock' : stock <= 5 ? `Only ${stock} left` : 'In stock');
+
+export const fmtDate = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+export const fmtDateTime = (iso: string | null | undefined) =>
+  iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '';
+
+// "2 days 4 hours left", "5 hours left", "ended"
+export const timeLeft = (iso: string, now = Date.now()) => {
+  const ms = new Date(iso).getTime() - now;
+  if (ms <= 0) return 'ended';
+  const h = Math.floor(ms / 3600000);
+  const d = Math.floor(h / 24);
+  return d >= 1 ? `${plural(d, 'day')} ${h % 24 ? `${plural(h % 24, 'hour')} ` : ''}left` : h >= 1 ? `${plural(h, 'hour')} left` : 'less than an hour left';
+};

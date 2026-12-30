@@ -2,7 +2,7 @@
 
 React Native with Expo. It talks to the same server as the website, so products, prices, offers, couriers and accounts are the same in both. Ordering is still on WhatsApp.
 
-What is in it: the shop with search, categories, filters and sorting; items with several supplier offers (compare by price, size and place); the Farm inputs tab; the cart with delivery choices and the WhatsApp order; optional accounts with Near me; and notifications for daily deals, new arrivals and farm inputs.
+What is in it: the shop with search, categories, filters and sorting; items with several supplier offers (compare by price, size and place); the Farm inputs and Snacks tabs; clear stock wording (In stock, Only 4 left, Out of stock); the cart with delivery choices and the WhatsApp order; optional accounts with Near me; **paid reservations** (hold items for up to a week; the fee grows with the days and the number of units); notifications for daily deals, new arrivals and farm inputs; and, for beta testers, **paying in full for a warehouse item with a QR code receipt and tracking**.
 
 ```
 mobile/
@@ -75,7 +75,11 @@ Before the store listing:
 - The app lets people delete their account inside the app (Account, Delete my account). Google Play also asks for a web address for this: the website's Account page does the same thing.
 - Screenshots and the long description are yours to write. The icon and splash screen are made from your logo (`assets/images`).
 
-## 4. Checks
+## 4. Trying the beta features
+
+Run `npm run seed-beta` in the `server` folder (after the database updates). It creates the demo warehouses, demo snacks and four test accounts: three beta testers and one regular shopper. The phone numbers and passwords are in the main README. Sign in to the app with a beta tester, open a snack, and you see **Pay now, collect later (beta)**. Choose the other city's warehouse to see the moving fee and the days it takes. After paying you land on the receipt. Then, in the website admin, open **Orders**, move the order along (*Send it*, *It has arrived*) and watch the app's tracking and notifications follow. At **At the counter**, type the receipt number to hand it over. Sign in as the regular shopper to see that none of this shows for them.
+
+## 5. Checks
 
 ```
 npm test            rules for prices, the WhatsApp message, the cart and couriers

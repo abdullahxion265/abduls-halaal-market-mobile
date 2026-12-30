@@ -3,11 +3,11 @@ import { FlatList, Linking, Pressable, ScrollView, useWindowDimensions, View } f
 import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
-import { Check, MapPin, MessageCircle, Truck } from 'lucide-react-native';
+import { Check, Clock, MapPin, MessageCircle, Truck, Warehouse } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Chip, Notice, Photo, RoundBack, Skeleton, Stepper, Text } from '@/components/ui';
 import { getProduct } from '@/lib/api';
-import { fmtDistance, money, placeOf } from '@/lib/format';
+import { fmtDistance, money, placeOf, stockText } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { waBook, waBulk } from '@/lib/whatsapp';
 import { useAccount } from '@/state/account';
@@ -101,15 +101,34 @@ export default function ProductScreen() {
             </View>
           )}
 
-          {v && !soldOut && <Text variant="small">{v.stock <= 5 ? `Only ${v.stock} left` : 'In stock'}</Text>}
-          {soldOut && <Notice>This option is sold out.</Notice>}
+          {v && <Text weight="semibold" style={{ fontSize: 14, color: v.stock < 1 ? colors.danger : v.stock <= 5 ? '#92400E' : colors.brand }}>{stockText(v.stock)}</Text>}
           {!soldOut && v && <Stepper value={qty} max={v.stock} onChange={(n) => { setQty(n); setAdded(false); }} />}
+
+          {!soldOut && v && (
+            <View style={{ gap: 8 }}>
+              <Button
+                variant="secondary"
+                icon={Clock}
+                label={profile ? 'Reserve this for a few days' : 'Sign in to reserve this'}
+                onPress={() => router.push((profile ? `/reserve?variantId=${v.id}&slug=${p.slug}&qty=${qty}` : '/login') as Href)}
+              />
+              {profile && <Text variant="tiny">Hold it for up to a week for a small fee. The more units and the more days, the higher the fee.</Text>}
+              {profile?.beta && p.warehouse ? (
+                <Button icon={Warehouse} label="Pay now, collect later (beta)" onPress={() => router.push(`/buy?variantId=${v.id}&slug=${p.slug}&qty=${qty}` as Href)} />
+              ) : null}
+            </View>
+          )}
 
           <View style={{ gap: 10, paddingTop: 4 }}>
             <Info icon={MapPin}>
               <Text>Dispatched from {placeOf(p)}</Text>
               {p.distance ? <Text weight="semibold" color={colors.brand}>{fmtDistance(p.distance)}</Text> : null}
             </Info>
+            {p.warehouse ? (
+              <Info icon={Warehouse}>
+                <Text>Held at {p.warehouse.name}, {p.warehouse.district}. Collect there, or ask us on WhatsApp to arrange delivery.</Text>
+              </Info>
+            ) : null}
             <Info icon={Truck}>
               <Text>{couriers.length ? `Couriers: ${couriers.map((c) => c.name).join(', ')}` : 'Delivery is arranged with you on WhatsApp'}</Text>
             </Info>
@@ -153,7 +172,7 @@ export default function ProductScreen() {
                     <Text weight="semibold" numberOfLines={1} style={{ marginTop: 8, fontSize: 13 }}>{o.subtitle || p.name}</Text>
                     <Text variant="tiny" numberOfLines={1}>{placeOf(o)}</Text>
                     {o.distance ? <Text variant="tiny" weight="semibold" color={colors.brand}>{fmtDistance(o.distance)}</Text> : null}
-                    <Text variant="price" style={{ marginTop: 2, fontSize: 13 }}>{o.in_stock ? `From ${money(o.price_from)}` : 'Sold out'}</Text>
+                    <Text variant="price" style={{ marginTop: 2, fontSize: 13 }}>{o.in_stock ? `From ${money(o.price_from)}` : 'Out of stock'}</Text>
                   </Pressable>
                 )}
               />
@@ -172,7 +191,7 @@ export default function ProductScreen() {
             <Button style={{ flex: 1.4 }} label={`View cart (${inCart})`} onPress={() => router.navigate('/cart' as Href)} />
           </>
         ) : (
-          <Button style={{ flex: 1 }} label={soldOut ? 'Sold out' : `Add to cart, ${v ? money(v.price * qty) : ''}`} disabled={soldOut} onPress={addToCart} />
+          <Button style={{ flex: 1 }} label={soldOut ? 'Out of stock' : `Add to cart, ${v ? money(v.price * qty) : ''}`} disabled={soldOut} onPress={addToCart} />
         )}
       </View>
     </View>

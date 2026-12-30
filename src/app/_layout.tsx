@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, useFonts,
 } from '@expo-google-fonts/plus-jakarta-sans';
+import { BrandSplash } from '@/components/BrandSplash';
 import { Text } from '@/components/ui';
 import { configProblem } from '@/lib/config';
 import { colors, fonts } from '@/lib/theme';
@@ -32,7 +33,8 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, ref
 export default function RootLayout() {
   const [loaded] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
   useEffect(() => { if (loaded) SplashScreen.hideAsync().catch(() => {}); }, [loaded]);
-  if (!loaded) return null;
+  // Until the fonts are ready, show the logo ourselves. The phone's own splash hides as soon as this is on screen, so there is no blank gap.
+  if (!loaded) return <BrandSplash onShown={() => SplashScreen.hideAsync().catch(() => {})} />;
 
   if (configProblem) {
     return (
@@ -70,6 +72,11 @@ export default function RootLayout() {
                     <Stack.Screen name="login" options={{ title: 'Sign in', presentation: 'modal' }} />
                     <Stack.Screen name="register" options={{ title: 'Create an account', presentation: 'modal' }} />
                     <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+                    <Stack.Screen name="reserve" options={{ title: 'Reserve' }} />
+                    <Stack.Screen name="reservations" options={{ title: 'My reservations' }} />
+                    <Stack.Screen name="buy" options={{ title: 'Pay and collect' }} />
+                    <Stack.Screen name="orders/index" options={{ title: 'My warehouse orders' }} />
+                    <Stack.Screen name="orders/[id]" options={{ title: 'Receipt' }} />
                   </Stack>
                 </PushProvider>
               </FiltersProvider>

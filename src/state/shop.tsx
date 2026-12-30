@@ -3,7 +3,7 @@ import { getConfig } from '@/lib/api';
 import type { ShopConfig } from '@/lib/types';
 
 const FALLBACK: ShopConfig = {
-  name: "Abdul's Halaal Market", districts: [], couriers: [], hasDeals: false, hasFarm: false, whatsapp: '0990852332', phone: '', email: '',
+  name: "Abdul's Halaal Market", districts: [], couriers: [], hasDeals: false, hasFarm: false, hasSnacks: false, whatsapp: '0990852332', phone: '', email: '',
   social: { facebook: '', whatsappGroup: '', tiktok: '' },
 };
 

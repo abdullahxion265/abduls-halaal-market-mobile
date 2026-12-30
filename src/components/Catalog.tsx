@@ -16,7 +16,7 @@ import { Chip, Notice, Skeleton, Text } from './ui';
 const PAGE = 12;
 
 // The grid of items for the shop and the farm page: category chips, filters, endless scrolling, pull to refresh.
-export function Catalog({ scope, farm, header, deals }: { scope: Scope; farm?: boolean; header: ReactNode; deals?: boolean }) {
+export function Catalog({ scope, section, header, deals }: { scope: Scope; section?: 'farm' | 'snacks'; header: ReactNode; deals?: boolean }) {
   const near = useNear();
   const { profile } = useAccount();
   const { shop } = useShop();
@@ -26,15 +26,15 @@ export function Catalog({ scope, farm, header, deals }: { scope: Scope; farm?: b
   useEffect(() => { setCategory(deals ? 'deals' : ''); }, [deals]);
 
   const chips = useMemo(() => {
-    const live = (cats.data ?? []).filter((c) => c.offers > 0 && (!farm || c.is_farm));
-    return [{ slug: '', name: farm ? 'All farm inputs' : 'All' }, ...(!farm && shop.hasDeals ? [{ slug: 'deals', name: 'Daily deals' }] : []), ...live.map((c) => ({ slug: c.slug, name: c.name }))];
-  }, [cats.data, farm, shop.hasDeals]);
+    const live = (cats.data ?? []).filter((c) => c.offers > 0 && (!section || (section === 'farm' ? c.is_farm : c.is_snacks)));
+    return [{ slug: '', name: section === 'farm' ? 'All farm inputs' : section === 'snacks' ? 'All snacks' : 'All' }, ...(!section && shop.hasDeals ? [{ slug: 'deals', name: 'Daily deals' }] : []), ...live.map((c) => ({ slug: c.slug, name: c.name }))];
+  }, [cats.data, section, shop.hasDeals]);
 
   const q = useInfiniteQuery({
     queryKey: ['items', scope, category, filters, near.key, !!profile],
     initialPageParam: 0,
     queryFn: ({ pageParam }) =>
-      getItems({ ...filters, category: category && category !== 'deals' ? category : undefined, deal: category === 'deals', farm, limit: PAGE, offset: pageParam }, near.coords),
+      getItems({ ...filters, category: category && category !== 'deals' ? category : undefined, deal: category === 'deals', ...(section ? { [section]: true } : {}), limit: PAGE, offset: pageParam }, near.coords),
     getNextPageParam: (last, pages) => {
       const loaded = pages.reduce((n, p) => n + p.items.length, 0);
       return loaded < last.total ? loaded : undefined;
@@ -42,7 +42,7 @@ export function Catalog({ scope, farm, header, deals }: { scope: Scope; farm?: b
   });
   const items: Item[] = useMemo(() => q.data?.pages.flatMap((p) => p.items) ?? [], [q.data]);
   const lost = near.active && q.data && !q.data.pages[0].near;
-  const title = category === 'deals' ? 'Daily deals' : category ? chips.find((c) => c.slug === category)?.name ?? '' : farm ? 'All farm inputs' : near.active ? 'Closest to you' : 'Recently added';
+  const title = category === 'deals' ? 'Daily deals' : category ? chips.find((c) => c.slug === category)?.name ?? '' : section === 'farm' ? 'All farm inputs' : section === 'snacks' ? 'All snacks' : near.active ? 'Closest to you' : 'Recently added';
 
   return (
     <FlatList

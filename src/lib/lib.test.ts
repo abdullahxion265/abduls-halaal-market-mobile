@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARRANGE, addLine, parcels, reconcile, setLineQty } from './cart-logic.ts';
-import { fmtDistance, intlPhone, money, placeOf } from './format.ts';
+import { fmtDistance, intlPhone, money, placeOf, stockText, timeLeft } from './format.ts';
 import type { CartLine, Courier } from './types.ts';
 import { waBook, waBulk, waCart, waLink } from './whatsapp.ts';
 
@@ -113,4 +113,16 @@ test('parcels: one per dispatch district, and only couriers that carry everythin
   assert.equal(p[1].courier, null);
   assert.equal(parcels(lines, 'Lilongwe', couriers, { Blantyre: ARRANGE })[0].courier, null); // "arrange with us"
   assert.equal(parcels(lines, '', couriers, {})[0].offers.length, 0); // no district yet
+});
+
+test('stock is said plainly, and a reservation shows how long is left', () => {
+  assert.equal(stockText(0), 'Out of stock');
+  assert.equal(stockText(3), 'Only 3 left');
+  assert.equal(stockText(5), 'Only 5 left');
+  assert.equal(stockText(6), 'In stock');
+  const now = Date.parse('2026-12-24T10:00:00Z');
+  assert.equal(timeLeft('2026-12-26T14:00:00Z', now), '2 days 4 hours left');
+  assert.equal(timeLeft('2026-12-24T15:00:00Z', now), '5 hours left');
+  assert.equal(timeLeft('2026-12-24T10:20:00Z', now), 'less than an hour left');
+  assert.equal(timeLeft('2026-12-24T09:00:00Z', now), 'ended');
 });

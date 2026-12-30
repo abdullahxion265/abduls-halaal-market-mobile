@@ -3,7 +3,7 @@ import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Bell, ChevronRight, LocateFixed, MessageCircle } from 'lucide-react-native';
+import { Bell, ChevronRight, Clock, LocateFixed, MessageCircle, Receipt } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NearChip } from '@/components/FilterBar';
 import { SelectField } from '@/components/OptionSheet';
@@ -12,6 +12,7 @@ import { ApiError, changePassword, deleteMe, updateMe } from '@/lib/api';
 import { SITE_URL } from '@/lib/config';
 import { colors, radius } from '@/lib/theme';
 import { waLink } from '@/lib/whatsapp';
+import { MOTTO } from '@/lib/brand';
 import { useAccount } from '@/state/account';
 import { usePush } from '@/state/push';
 import { useShop } from '@/state/shop';
@@ -88,6 +89,13 @@ export default function Account() {
         </>
       )}
 
+      {profile ? (
+        <View style={card}>
+          <Row icon={Clock} label="My reservations" hint="Items you are holding" onPress={() => router.push('/reservations' as Href)} />
+          {profile.beta ? <><Divider /><Row icon={Receipt} label="My warehouse orders" hint="Beta: receipts, QR codes and tracking" onPress={() => router.push('/orders' as Href)} /></> : null}
+        </View>
+      ) : null}
+
       <View style={card}>
         <Row icon={Bell} label="Notifications" hint={push.enabled ? 'On' : 'Daily deals, new arrivals, farm inputs'} onPress={() => router.push('/notifications' as Href)} />
         <Divider />
@@ -131,6 +139,7 @@ export default function Account() {
           </View>
         </>
       )}
+      <Text weight="semibold" style={{ textAlign: 'center', color: colors.brand, marginTop: 8 }}>{MOTTO}</Text>
       <Text variant="tiny" style={{ textAlign: 'center' }}>AHM {Constants.expoConfig?.version}</Text>
     </ScrollView>
   );

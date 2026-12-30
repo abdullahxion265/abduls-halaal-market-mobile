@@ -40,6 +40,8 @@ export async function readPermission(): Promise<Permission> {
 // One channel per kind of notification, so the phone's own settings can switch each one off separately.
 async function ensureChannels() {
   if (Platform.OS !== 'android') return;
+  // Order updates always come through, so they have a channel of their own that is not one of the toggles above.
+  await Notifications.setNotificationChannelAsync('orders', { name: 'Your orders', description: 'Where your order is, and when it is ready.', importance: Notifications.AndroidImportance.HIGH, lightColor: '#23533A' });
   for (const c of CHANNELS) {
     await Notifications.setNotificationChannelAsync(c.id, {
       name: c.name,
@@ -111,7 +113,8 @@ export async function sendTestPush(): Promise<boolean> {
 // Only these places can be opened from a notification, whatever the message says.
 export function safePath(p: unknown): string | null {
   if (typeof p !== 'string') return null;
-  if (p === '/' || p === '/farm' || p === '/?filter=deals') return p;
+  if (p === '/' || p === '/farm' || p === '/snacks' || p === '/reservations' || p === '/orders' || p === '/?filter=deals') return p;
   if (/^\/(item|product)\/[a-z0-9-]+$/.test(p)) return p;
+  if (/^\/orders\/\d+$/.test(p)) return p;
   return null;
 }

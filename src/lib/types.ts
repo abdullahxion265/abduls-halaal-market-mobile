@@ -6,6 +6,7 @@ export type Offer = {
   id: number; slug: string; item_slug: string; ref: string; name: string; subtitle: string | null; image_url: string | null;
   is_deal: boolean; origin: string; area: string | null; note: string | null; category: string; farm: boolean;
   couriers: number[]; variants: Variant[]; distance: Distance;
+  warehouse: { id: number; name: string; district: string } | null; // set when AHM holds the stock
 };
 
 // One card in the shop: every offer with the same name is one item.
@@ -30,14 +31,41 @@ export type Product = Offer & {
   description: string | null; category_name: string; images: string[]; item: { slug: string; offers: number }; others: OtherOffer[];
 };
 
-export type Category = { id: number; name: string; slug: string; image_url: string | null; is_farm: boolean; offers: number };
+export type Category = { id: number; name: string; slug: string; image_url: string | null; is_farm: boolean; is_snacks: boolean; offers: number };
 export type Place = { district: string; offers: number };
 export type Courier = { id: number; name: string; districts: string[] };
 export type ShopConfig = {
-  name: string; districts: string[]; couriers: Courier[]; hasDeals: boolean; hasFarm: boolean; whatsapp: string; phone: string; email: string;
+  name: string; districts: string[]; couriers: Courier[]; hasDeals: boolean; hasFarm: boolean; hasSnacks: boolean; whatsapp: string; phone: string; email: string;
   social: { facebook: string; whatsappGroup: string; tiktok: string };
 };
-export type Profile = { id: number; name: string; phone: string; district: string | null; area: string | null };
+export type Profile = { id: number; name: string; phone: string; district: string | null; area: string | null; beta: boolean };
+
+export type Warehouse = { id: number; name: string; district: string; address: string | null; phone: string | null; hours: string | null };
+
+export type ReservationQuote = {
+  qty: number; days: number; item_total: number; by_value: number; by_units: number; min_fee: number; fee: number; rate_pct: number; unit_fee: number;
+  per_unit: number; max_days: number; available: number; name: string; label: string;
+};
+export type Reservation = {
+  id: number; code: string; status: 'active' | 'expired' | 'cancelled' | 'fulfilled'; qty: number; days: number; fee: number; starts_at: string; expires_at: string;
+  payment_ref: string | null; item: { name: string; label: string; slug: string; image_url: string | null; origin: string; area: string | null };
+};
+
+export type PurchaseQuote = {
+  name: string; label: string; qty: number; unit_price: number; item_total: number; logistics_fee: number; total: number; eta_days: number;
+  from: Warehouse; to: Warehouse; same_warehouse: boolean;
+};
+export type PurchaseStatus = 'paid' | 'in_transit' | 'ready' | 'collected' | 'cancelled';
+export type Purchase = {
+  id: number; code: string; status: PurchaseStatus; created_at: string;
+  item: { name: string; label: string; subtitle: string | null; slug: string; image_url: string | null; ref: string; place: string };
+  qty: number; unit_price: number; item_total: number; logistics_fee: number; total: number;
+  from_warehouse: { name: string; district: string }; collect_warehouse: Warehouse;
+  collector: { name: string; phone: string | null } | null; buyer: { name: string; phone: string };
+  pickup_code: string; qr: string; payment: { method: string; reference: string; amount: number };
+  eta_at: string | null; ready_at: string | null; collected_at: string | null; collected_by: string | null; collect_by: string | null; collection_days: number;
+  events: { status: string; note: string | null; created_at: string }[];
+};
 
 export type Filters = { sort: string; district: string; reach: string; instock: boolean; min: string; max: string };
 export const NO_FILTERS: Filters = { sort: '', district: '', reach: '', instock: false, min: '', max: '' };

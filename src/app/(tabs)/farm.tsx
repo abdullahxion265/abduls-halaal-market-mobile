@@ -15,7 +15,7 @@ export default function Farm() {
     <View style={{ flex: 1, backgroundColor: colors.cream }}>
       <Catalog
         scope="farm"
-        farm
+        section="farm"
         header={
           <View style={{ backgroundColor: colors.sand, paddingTop: insets.top + 16, paddingBottom: 20, paddingHorizontal: 16, gap: 10 }}>
             <Text variant="title">Farm inputs</Text>

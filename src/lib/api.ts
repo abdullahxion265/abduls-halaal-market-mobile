@@ -1,6 +1,6 @@
 import { API_URL } from './config';
 import type {
-  Category, Filters, ItemDetail, ItemsPage, Place, Product, Profile, ShopConfig,
+  Category, Filters, ItemDetail, ItemsPage, Place, Product, Profile, Purchase, PurchaseQuote, Reservation, ReservationQuote, ShopConfig, Warehouse,
 } from './types';
 
 export class ApiError extends Error {
@@ -59,7 +59,7 @@ export const getVariants = (ids: number[]) =>
   request<{ id: number; price: number; stock: number; origin: string; area: string | null; couriers: number[] }[]>('GET', `/api/variants?ids=${ids.join(',')}`);
 export const getProduct = (slug: string, near: Near) => request<Product>('GET', `/api/products/${encodeURIComponent(slug)}${qs({}, near)}`);
 
-export type ItemsQuery = Partial<Filters> & { category?: string; deal?: boolean; farm?: boolean; q?: string; limit?: number; offset?: number };
+export type ItemsQuery = Partial<Filters> & { category?: string; deal?: boolean; farm?: boolean; snacks?: boolean; q?: string; limit?: number; offset?: number };
 export const getItems = ({ instock, ...rest }: ItemsQuery, near: Near) => request<ItemsPage>('GET', `/api/items${qs({ ...rest, instock }, near)}`);
 export const getItem = (slug: string, params: Partial<Filters> & { size?: string }, near: Near) =>
   request<ItemDetail>('GET', `/api/items/${encodeURIComponent(slug)}${qs(params, near)}`);
@@ -72,6 +72,18 @@ export const getMe = () => request<Profile>('GET', '/api/me');
 export const updateMe = (b: { name: string; district: string; area: string }) => request<Profile>('PUT', '/api/me', b);
 export const changePassword = (b: { current: string; next: string }) => request<{ token: string }>('PUT', '/api/me/password', b);
 export const deleteMe = (b: { password: string }) => request<{ ok: boolean }>('DELETE', '/api/me', b);
+
+// Warehouses, paid reservations (every signed-in shopper) and warehouse purchases (beta)
+export const getWarehouses = () => request<Warehouse[]>('GET', '/api/warehouses');
+export const reservationQuote = (q: { variantId: number; qty: number; days: number }) =>
+  request<ReservationQuote>('GET', `/api/reservations/quote${qs(q)}`);
+export const reserve = (b: { variantId: number; qty: number; days: number }) => request<Reservation>('POST', '/api/reservations', b);
+export const getReservations = () => request<Reservation[]>('GET', '/api/reservations');
+export const cancelReservation = (id: number) => request<{ ok: boolean }>('POST', `/api/reservations/${id}/cancel`, {});
+export const purchaseQuote = (q: { variantId: number; qty: number; collectAt: number }) => request<PurchaseQuote>('GET', `/api/purchases/quote${qs(q)}`);
+export const buy = (b: { variantId: number; qty: number; collectAt: number; collector?: { name: string; phone: string } }) => request<Purchase>('POST', '/api/purchases', b);
+export const getPurchases = () => request<Purchase[]>('GET', '/api/purchases');
+export const getPurchase = (id: number | string) => request<Purchase>('GET', `/api/purchases/${id}`);
 
 // Notifications
 export type PushRegistration = { token: string; platform: 'android' | 'ios'; district: string; deals: boolean; arrivals: boolean; farm: boolean; appVersion: string };

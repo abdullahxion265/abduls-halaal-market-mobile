@@ -85,7 +85,7 @@ export function ItemCard({ item }: { item: Item }) {
         )}
         {!item.in_stock && (
           <View style={{ position: 'absolute', left: 8, top: 8, backgroundColor: 'rgba(24,34,29,0.8)', borderRadius: radius.pill, paddingHorizontal: 10, paddingVertical: 3 }}>
-            <Text variant="tiny" weight="semibold" color={colors.white}>Sold out</Text>
+            <Text variant="tiny" weight="semibold" color={colors.white}>Out of stock</Text>
           </View>
         )}
       </View>
@@ -142,7 +142,7 @@ export function OfferCard({ offer: o, badges = [] }: { offer: Offer; badges?: st
             ))}
             {o.variants.length > 2 ? <Text variant="tiny">and {o.variants.length - 2} more options</Text> : null}
           </View>
-          {inStock ? <AddCircle added={added} onPress={run} label={single ? `Add to cart, ${placeOf(o)}` : `Choose options, ${placeOf(o)}`} /> : <Text variant="tiny" weight="semibold">Sold out</Text>}
+          {inStock ? <AddCircle added={added} onPress={run} label={single ? `Add to cart, ${placeOf(o)}` : `Choose options, ${placeOf(o)}`} /> : <Text variant="tiny" weight="semibold">Out of stock</Text>}
         </View>
       </View>
     </Pressable>
