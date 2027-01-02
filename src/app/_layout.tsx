@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Platform, View } from 'react-native';
+import { AppState, Platform, View } from 'react-native';
 import { Stack } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { focusManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
   PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold, useFonts,
@@ -28,7 +28,9 @@ if (Platform.OS !== 'web') {
   });
 }
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30 * 1000 } } });
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30 * 1000 } } });
+// Coming back to the app counts as focus: anything stale is fetched again, so changes made in Admin show up.
+AppState.addEventListener('change', (s) => focusManager.setFocused(s === 'active'));
 
 export default function RootLayout() {
   const [loaded] = useFonts({ PlusJakartaSans_400Regular, PlusJakartaSans_500Medium, PlusJakartaSans_600SemiBold, PlusJakartaSans_700Bold });
@@ -76,6 +78,9 @@ export default function RootLayout() {
                     <Stack.Screen name="reservations" options={{ title: 'My reservations' }} />
                     <Stack.Screen name="buy" options={{ title: 'Pay and collect' }} />
                     <Stack.Screen name="orders/index" options={{ title: 'My warehouse orders' }} />
+                    <Stack.Screen name="request" options={{ title: 'Request a product' }} />
+                    <Stack.Screen name="buying" options={{ title: 'We are buying' }} />
+                    <Stack.Screen name="inbox" options={{ title: 'Inbox' }} />
                     <Stack.Screen name="orders/[id]" options={{ title: 'Receipt' }} />
                   </Stack>
                 </PushProvider>

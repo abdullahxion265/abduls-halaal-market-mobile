@@ -4,10 +4,11 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Haptics from 'expo-haptics';
 import { ArrowRight } from 'lucide-react-native';
+import { Directions } from '@/components/Directions';
 import { SelectField } from '@/components/OptionSheet';
 import { Button, Divider, Field, Notice, Photo, Stepper, Text } from '@/components/ui';
 import { buy, getProduct, purchaseQuote } from '@/lib/api';
-import { money, placeOf, plural } from '@/lib/format';
+import { fmtDate, money, placeOf, plural, whereIs } from '@/lib/format';
 import { useWarehouses } from '@/lib/queries';
 import { colors, radius } from '@/lib/theme';
 import { useAccount } from '@/state/account';
@@ -32,14 +33,15 @@ export default function Buy() {
   const [cName, setCName] = useState('');
   const [cPhone, setCPhone] = useState('');
   const warehouses = useWarehouses();
-  const product = useQuery({ queryKey: ['product', slug, '', !!profile], queryFn: () => getProduct(String(slug), null) });
+  const product = useQuery({ queryKey: ['product', slug, '', !!profile], queryFn: () => getProduct(String(slug), null), staleTime: 0 });
   const p = product.data;
   const v = p?.variants.find((x) => x.id === vid);
 
   useEffect(() => { if (p?.warehouse && !collectAt) setCollectAt(p.warehouse.id); }, [p?.warehouse, collectAt]);
 
-  const quote = useQuery({ queryKey: ['pquote', vid, qty, collectAt], queryFn: () => purchaseQuote({ variantId: vid, qty, collectAt }), enabled: collectAt > 0 && !!profile?.beta, retry: false, placeholderData: (prev) => prev });
+  const quote = useQuery({ queryKey: ['pquote', vid, qty, collectAt], queryFn: () => purchaseQuote({ variantId: vid, qty, collectAt }), enabled: collectAt > 0 && !!profile?.beta, retry: false, staleTime: 0, placeholderData: (prev) => prev });
   const q = quote.data;
+  const chosen = warehouses.data?.find((w) => w.id === collectAt);
   const pay = useMutation({
     mutationFn: () => buy({ variantId: vid, qty, collectAt, ...(other ? { collector: { name: cName, phone: cPhone } } : {}) }),
     onSuccess: (o) => {
@@ -62,7 +64,7 @@ export default function Buy() {
           <View style={{ flex: 1 }}>
             <Text weight="semibold" numberOfLines={2}>{p.name}</Text>
             <Text variant="tiny">{v.label}, {money(v.price)} each</Text>
-            <Text variant="tiny">Held at {p.warehouse?.name ?? placeOf(p)}</Text>
+            <Text variant="tiny">Held at {p.warehouse ? `${p.warehouse.name}, ${whereIs(p.warehouse)}` : placeOf(p)}</Text>
           </View>
         </View>
       )}
@@ -76,9 +78,19 @@ export default function Buy() {
         label="Collect it from"
         value={collectAt ? String(collectAt) : ''}
         placeholder="Choose a warehouse"
-        options={(warehouses.data ?? []).map((w) => ({ value: String(w.id), label: w.name, hint: w.district }))}
+        options={(warehouses.data ?? []).map((w) => ({ value: String(w.id), label: w.name, hint: whereIs(w) }))}
         onSelect={(x) => setCollectAt(Number(x))}
       />
+
+      {chosen ? (
+        <View style={[card, { padding: 14, gap: 6 }]}>
+          <Text weight="semibold">{chosen.name}</Text>
+          <Text variant="small">{[whereIs(chosen), chosen.address, chosen.hours].filter(Boolean).join('\n')}</Text>
+          <Directions url={chosen.maps_url} />
+        </View>
+      ) : null}
+
+      {q?.use_by ? <Notice>This is perishable. It has to be collected by {fmtDate(q.use_by)}.</Notice> : null}
 
       {q && !q.same_warehouse ? (
         <Notice>
@@ -108,7 +120,7 @@ export default function Buy() {
           <Text variant="h2" style={{ marginBottom: 6 }}>Total</Text>
           <Row label={`${q.qty} x ${money(q.unit_price)}`} value={money(q.item_total)} />
           {q.logistics_fee > 0 ? (
-            <Row label={`Moving it: ${q.from.district} to ${q.to.district}`} value={money(q.logistics_fee)} />
+            <Row label={`Moving it: ${q.from.area || q.from.district} to ${q.to.area || q.to.district}`} value={money(q.logistics_fee)} />
           ) : (
             <Row label="Moving it" value="Nothing to pay" />
           )}

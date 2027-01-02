@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ARRANGE, addLine, parcels, reconcile, setLineQty } from './cart-logic.ts';
-import { fmtDistance, intlPhone, money, placeOf, stockText, timeLeft } from './format.ts';
+import { fmtDistance, intlPhone, money, placeOf, stockText, timeLeft, whereIs } from './format.ts';
 import type { CartLine, Courier } from './types.ts';
 import { waBook, waBulk, waCart, waLink } from './whatsapp.ts';
 
@@ -125,4 +125,9 @@ test('stock is said plainly, and a reservation shows how long is left', () => {
   assert.equal(timeLeft('2026-12-24T15:00:00Z', now), '5 hours left');
   assert.equal(timeLeft('2026-12-24T10:20:00Z', now), 'less than an hour left');
   assert.equal(timeLeft('2026-12-24T09:00:00Z', now), 'ended');
+});
+
+test('a warehouse is told apart by its area within a district', () => {
+  assert.equal(whereIs({ area: 'Kanengo', district: 'Lilongwe' }), 'Kanengo, Lilongwe');
+  assert.equal(whereIs({ area: null, district: 'Blantyre' }), 'Blantyre');
 });

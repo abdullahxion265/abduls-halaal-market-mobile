@@ -3,7 +3,8 @@ import { router, type Href } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Notice, Photo, Text } from '@/components/ui';
 import { cancelReservation, getReservations } from '@/lib/api';
-import { fmtDateTime, money, placeOf, timeLeft } from '@/lib/format';
+import { Directions } from '@/components/Directions';
+import { fmtDateTime, money, placeOf, timeLeft, whereIs } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import type { Reservation } from '@/lib/types';
 import { useAccount } from '@/state/account';
@@ -48,6 +49,8 @@ export default function Reservations() {
             {r.status === 'active' ? (
               <>
                 <Text variant="small">Until {fmtDateTime(r.expires_at)}, {timeLeft(r.expires_at)}.</Text>
+                {r.warehouse ? <Text variant="small">Held at {r.warehouse.name}, {whereIs(r.warehouse)}.</Text> : null}
+                <Directions url={r.warehouse?.maps_url} />
                 <Button compact variant="secondary" label="Cancel this reservation" loading={cancel.isPending && cancel.variables === r.id}
                   onPress={() => Alert.alert('Cancel this reservation?', 'The items go back on sale. The fee is not refunded.', [{ text: 'Keep it', style: 'cancel' }, { text: 'Cancel it', style: 'destructive', onPress: () => cancel.mutate(r.id) }])} />
               </>

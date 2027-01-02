@@ -113,7 +113,7 @@ export async function sendTestPush(): Promise<boolean> {
 // Only these places can be opened from a notification, whatever the message says.
 export function safePath(p: unknown): string | null {
   if (typeof p !== 'string') return null;
-  if (p === '/' || p === '/farm' || p === '/snacks' || p === '/reservations' || p === '/orders' || p === '/?filter=deals') return p;
+  if (p === '/' || p === '/farm' || p === '/snacks' || p === '/reservations' || p === '/orders' || p === '/inbox' || p === '/request' || p === '/buying' || p === '/?filter=deals') return p;
   if (/^\/(item|product)\/[a-z0-9-]+$/.test(p)) return p;
   if (/^\/orders\/\d+$/.test(p)) return p;
   return null;

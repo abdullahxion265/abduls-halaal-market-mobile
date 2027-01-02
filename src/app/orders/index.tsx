@@ -29,7 +29,7 @@ export default function Orders() {
             <View style={{ flex: 1, gap: 1 }}>
               <Text weight="semibold" numberOfLines={2}>{o.qty} x {o.item.name}, {o.item.label}</Text>
               <Text weight="semibold" style={{ color: s.color, fontSize: 13 }}>{s.label}</Text>
-              <Text variant="tiny">Collect at {o.collect_warehouse.name}. {fmtDate(o.created_at)}, {money(o.total)}</Text>
+              <Text variant="tiny">Collect at {o.collect_warehouse.name}{o.collect_warehouse.area ? `, ${o.collect_warehouse.area}` : ''}. {fmtDate(o.created_at)}, {money(o.total)}</Text>
             </View>
             <ChevronRight size={18} color={colors.muted} strokeWidth={1.75} />
           </Pressable>

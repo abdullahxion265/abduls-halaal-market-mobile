@@ -6,7 +6,8 @@ import { Clock, MapPin, Phone, Share2 } from 'lucide-react-native';
 import { Button, Divider, Notice, Photo, Skeleton, Text } from '@/components/ui';
 import { STATUS } from '@/components/status';
 import { getPurchase } from '@/lib/api';
-import { fmtDate, fmtDateTime, money, plural } from '@/lib/format';
+import { Directions } from '@/components/Directions';
+import { fmtDate, fmtDateTime, money, plural, whereIs } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import type { Purchase } from '@/lib/types';
 import { useAccount } from '@/state/account';
@@ -96,12 +97,12 @@ export default function OrderScreen() {
             <Text weight="semibold">{o.item.name}</Text>
             <Text variant="small">{o.item.label}{o.item.subtitle ? `, ${o.item.subtitle}` : ''}</Text>
             <Text variant="tiny">Ref {o.item.ref}</Text>
-            <Text variant="tiny">From {o.from_warehouse.name}</Text>
+            <Text variant="tiny">From {o.from_warehouse.name}, {whereIs(o.from_warehouse)}</Text>
           </View>
         </View>
         <Divider />
         <Row label={`${o.qty} x ${money(o.unit_price)}`} value={money(o.item_total)} />
-        <Row label={o.logistics_fee > 0 ? `Moving it to ${o.collect_warehouse.district}` : 'Moving it'} value={o.logistics_fee > 0 ? money(o.logistics_fee) : 'Nothing to pay'} />
+        <Row label={o.logistics_fee > 0 ? `Moving it to ${o.collect_warehouse.area || o.collect_warehouse.district}` : 'Moving it'} value={o.logistics_fee > 0 ? money(o.logistics_fee) : 'Nothing to pay'} />
         <Divider />
         <Row label="Total paid" value={money(o.total)} bold />
         <Text variant="tiny">{o.payment.method}, reference {o.payment.reference}. Paid {fmtDateTime(o.created_at)}. No real money was taken at this stage.</Text>
@@ -109,9 +110,10 @@ export default function OrderScreen() {
 
       <View style={[card, { padding: 14, gap: 8 }]}>
         <Text variant="h2">Collect from</Text>
-        <Text weight="semibold">{o.collect_warehouse.name}, {o.collect_warehouse.district}</Text>
+        <Text weight="semibold">{o.collect_warehouse.name}, {whereIs(o.collect_warehouse)}</Text>
         {o.collect_warehouse.address ? <View style={{ flexDirection: 'row', gap: 8 }}><MapPin size={16} color={colors.muted} strokeWidth={1.75} style={{ marginTop: 2 }} /><Text style={{ flex: 1, fontSize: 14 }}>{o.collect_warehouse.address}</Text></View> : null}
         {o.collect_warehouse.hours ? <View style={{ flexDirection: 'row', gap: 8 }}><Clock size={16} color={colors.muted} strokeWidth={1.75} style={{ marginTop: 2 }} /><Text style={{ flex: 1, fontSize: 14 }}>{o.collect_warehouse.hours}</Text></View> : null}
+        <Directions url={o.collect_warehouse.maps_url} />
         {o.collect_warehouse.phone ? <Button compact variant="secondary" icon={Phone} label={`Call ${o.collect_warehouse.phone}`} onPress={() => Linking.openURL(`tel:${o.collect_warehouse.phone}`)} style={{ alignSelf: 'flex-start' }} /> : null}
       </View>
 

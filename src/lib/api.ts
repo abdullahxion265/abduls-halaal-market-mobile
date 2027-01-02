@@ -1,7 +1,6 @@
 import { API_URL } from './config';
 import type {
-  Category, Filters, ItemDetail, ItemsPage, Place, Product, Profile, Purchase, PurchaseQuote, Reservation, ReservationQuote, ShopConfig, Warehouse,
-} from './types';
+  Category, Filters, ItemDetail, ItemsPage, Place, Product, Profile, Purchase, PurchaseQuote, Reservation, ReservationQuote, ShopConfig, Warehouse, BuyingBoard, Inbox, ProductRequest } from './types';
 
 export class ApiError extends Error {
   status: number;
@@ -90,3 +89,12 @@ export type PushRegistration = { token: string; platform: 'android' | 'ios'; dis
 export const pushRegister = (b: PushRegistration) => request<{ ok: boolean }>('POST', '/api/push/register', b);
 export const pushUnregister = (tokenValue: string) => request<{ ok: boolean }>('DELETE', '/api/push/register', { token: tokenValue });
 export const pushTest = (tokenValue: string) => request<{ ok: boolean }>('POST', '/api/push/test', { token: tokenValue });
+
+// Requests, the buying board and the inbox
+export const getMyRequests = () => request<ProductRequest[]>('GET', '/api/requests');
+export const sendRequest = (b: { kind: 'product' | 'bulk'; item: string; qty: string; unit: string; district: string; details: string }) => request<{ ok: boolean }>('POST', '/api/requests', b);
+export const getBuying = () => request<BuyingBoard>('GET', '/api/buying');
+export const sendOffer = (id: number, b: { qty: number; note: string }) => request<{ ok: boolean }>('POST', `/api/buying/${id}/offers`, b);
+export const setBuyAlerts = (on: boolean) => request<{ ok: boolean }>('PUT', '/api/buying/alerts', { on });
+export const getInbox = () => request<Inbox>('GET', '/api/notifications');
+export const readInbox = () => request<{ ok: boolean }>('POST', '/api/notifications/read', {});

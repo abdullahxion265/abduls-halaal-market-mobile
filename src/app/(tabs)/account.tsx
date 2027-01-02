@@ -3,7 +3,8 @@ import { Alert, Linking, Pressable, ScrollView, View } from 'react-native';
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { Bell, ChevronRight, Clock, LocateFixed, MessageCircle, Receipt } from 'lucide-react-native';
+import { useInbox } from '@/components/InboxBell';
+import { Bell, ChevronRight, Clock, LocateFixed, MessageCircle, Receipt, Handshake, Inbox, Search } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NearChip } from '@/components/FilterBar';
 import { SelectField } from '@/components/OptionSheet';
@@ -37,6 +38,7 @@ export default function Account() {
   const { shop } = useShop();
   const { profile, ready, setProfile, setToken, signOut } = useAccount();
   const push = usePush();
+  const unread = useInbox().data?.unread ?? 0;
   const [f, setF] = useState({ name: '', district: '', area: '' });
   const [pw, setPw] = useState({ current: '', next: '' });
   const [del, setDel] = useState('');
@@ -89,10 +91,19 @@ export default function Account() {
         </>
       )}
 
+      {profile && (profile.can_reserve || profile.beta) ? (
+        <View style={card}>
+          {profile.can_reserve ? <Row icon={Clock} label="My reservations" hint="Items you are holding" onPress={() => router.push('/reservations' as Href)} /> : null}
+          {profile.beta ? <>{profile.can_reserve ? <Divider /> : null}<Row icon={Receipt} label="My warehouse orders" hint="Beta: receipts, QR codes and tracking" onPress={() => router.push('/orders' as Href)} /></> : null}
+        </View>
+      ) : null}
+
       {profile ? (
         <View style={card}>
-          <Row icon={Clock} label="My reservations" hint="Items you are holding" onPress={() => router.push('/reservations' as Href)} />
-          {profile.beta ? <><Divider /><Row icon={Receipt} label="My warehouse orders" hint="Beta: receipts, QR codes and tracking" onPress={() => router.push('/orders' as Href)} /></> : null}
+          <Row icon={Inbox} label="Inbox" hint={unread ? `${unread} unread` : 'Answers and updates'} onPress={() => router.push('/inbox' as Href)} />
+          <Divider />
+          <Row icon={Search} label="Request a product" hint="Tell us what you cannot find" onPress={() => router.push('/request' as Href)} />
+          {profile.beta ? <><Divider /><Row icon={Handshake} label="We are buying" hint="Beta: sell to AHM" onPress={() => router.push('/buying' as Href)} /></> : null}
         </View>
       ) : null}
 

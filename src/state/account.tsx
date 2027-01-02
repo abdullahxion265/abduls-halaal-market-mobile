@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState } from 'react-native';
 import { useQueryClient } from '@tanstack/react-query';
 import { ApiError, getMe, setApiToken } from '@/lib/api';
 import { secure } from '@/lib/storage';
@@ -52,6 +53,13 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       .finally(() => live && setReady(true));
     return () => { live = false; };
   }, [token, keep]);
+
+  // The owner can switch beta or reservations on at any time: ask again whenever the app comes back to the front.
+  useEffect(() => {
+    if (!token) return;
+    const sub = AppState.addEventListener('change', (s) => { if (s === 'active') getMe().then(setProfile).catch(() => {}); });
+    return () => sub.remove();
+  }, [token]);
 
   const value = useMemo<Ctx>(() => ({
     profile, ready, setProfile,

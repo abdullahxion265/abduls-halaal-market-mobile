@@ -1,13 +1,14 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { FlatList, Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import { router, Stack, useLocalSearchParams, type Href } from 'expo-router';
+import { router, Stack, useFocusEffect, useLocalSearchParams, type Href } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useQuery } from '@tanstack/react-query';
 import { Check, Clock, MapPin, MessageCircle, Truck, Warehouse } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Directions } from '@/components/Directions';
 import { Button, Chip, Notice, Photo, RoundBack, Skeleton, Stepper, Text } from '@/components/ui';
 import { getProduct } from '@/lib/api';
-import { fmtDistance, money, placeOf, stockText } from '@/lib/format';
+import { fmtDistance, money, placeOf, stockText, whereIs } from '@/lib/format';
 import { colors, radius } from '@/lib/theme';
 import { waBook, waBulk } from '@/lib/whatsapp';
 import { useAccount } from '@/state/account';
@@ -25,6 +26,9 @@ export default function ProductScreen() {
   const { add, lines } = useCart();
   const q = useQuery({ queryKey: ['product', slug, near.key, !!profile], queryFn: () => getProduct(String(slug), near.coords) });
   const p = q.data;
+  const { refetch } = q;
+  useFocusEffect(useCallback(() => { refetch(); }, [refetch])); // back from another screen: show what is true now
+  const canReserve = profile ? profile.can_reserve : shop.reservationsForAll;
   const [vid, setVid] = useState<number | null>(null);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
@@ -106,13 +110,17 @@ export default function ProductScreen() {
 
           {!soldOut && v && (
             <View style={{ gap: 8 }}>
-              <Button
-                variant="secondary"
-                icon={Clock}
-                label={profile ? 'Reserve this for a few days' : 'Sign in to reserve this'}
-                onPress={() => router.push((profile ? `/reserve?variantId=${v.id}&slug=${p.slug}&qty=${qty}` : '/login') as Href)}
-              />
-              {profile && <Text variant="tiny">Hold it for up to a week for a small fee. The more units and the more days, the higher the fee.</Text>}
+              {canReserve ? (
+                <>
+                  <Button
+                    variant="secondary"
+                    icon={Clock}
+                    label={profile ? 'Reserve this for a few days' : 'Sign in to reserve this'}
+                    onPress={() => router.push((profile ? `/reserve?variantId=${v.id}&slug=${p.slug}&qty=${qty}` : '/login') as Href)}
+                  />
+                  {profile && <Text variant="tiny">Hold it for up to a week for a small fee. The more units and the more days, the higher the fee.</Text>}
+                </>
+              ) : null}
               {profile?.beta && p.warehouse ? (
                 <Button icon={Warehouse} label="Pay now, collect later (beta)" onPress={() => router.push(`/buy?variantId=${v.id}&slug=${p.slug}&qty=${qty}` as Href)} />
               ) : null}
@@ -126,7 +134,8 @@ export default function ProductScreen() {
             </Info>
             {p.warehouse ? (
               <Info icon={Warehouse}>
-                <Text>Held at {p.warehouse.name}, {p.warehouse.district}. Collect there, or ask us on WhatsApp to arrange delivery.</Text>
+                <Text>Held at {p.warehouse.name}, {whereIs(p.warehouse)}. Collect there, or ask us on WhatsApp to arrange delivery.</Text>
+                <Directions url={p.warehouse.maps_url} />
               </Info>
             ) : null}
             <Info icon={Truck}>

@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Search } from 'lucide-react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Catalog } from '@/components/Catalog';
+import { InboxBell } from '@/components/InboxBell';
 import { FeatureCarousel } from '@/components/FeatureCarousel';
 import { PushPrompt } from '@/components/PushPrompt';
 import { Text } from '@/components/ui';
@@ -22,7 +23,8 @@ function HomeHeader() {
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.white, padding: 4 }}>
             <Image source={require('@/assets/images/logo.png')} contentFit="contain" style={{ width: '100%', height: '100%' }} accessibilityLabel="AHM" />
           </View>
-          <Text weight="bold" style={{ color: colors.white, fontSize: 18 }}>Abdul's Halaal Market</Text>
+          <Text weight="bold" style={{ flex: 1, color: colors.white, fontSize: 18 }}>Abdul's Halaal Market</Text>
+          <InboxBell />
         </View>
         <Text style={{ color: 'rgba(255,255,255,0.88)', marginTop: 10, fontSize: 14 }}>Halaal food and everyday essentials, ordered on WhatsApp.</Text>
         <Pressable

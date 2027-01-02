@@ -61,6 +61,10 @@ export default function Reserve() {
     );
   }
 
+  if (profile && !profile.can_reserve) {
+    return <View style={{ padding: 16 }}><Notice>Reservations are not open to your account yet. You can order this on WhatsApp.</Notice></View>;
+  }
+
   const p = product.data;
   const v = p?.variants.find((x) => x.id === vid);
   const q = quote.data;

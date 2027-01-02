@@ -14,6 +14,9 @@ export const intlPhone = (p: string) => {
 export const placeOf = (o: { area?: string | null; origin?: string | null }) =>
   [o.area && o.area.trim().toLowerCase() !== String(o.origin || '').toLowerCase() ? o.area : '', o.origin].filter(Boolean).join(', ');
 
+// A warehouse's spot: "Kanengo, Lilongwe".
+export const whereIs = (w: { area?: string | null; district: string }) => [w.area, w.district].filter(Boolean).join(', ');
+
 // The shop sends { km, approx }. Without an exact pin the distance is to the middle of the district.
 export const fmtDistance = (d: { km: number; approx: boolean } | null | undefined) =>
   !d ? '' : d.approx ? `About ${d.km} km away` : d.km === 0 ? 'Under 1 km away' : `${d.km} km away`;
